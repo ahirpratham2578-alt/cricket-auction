@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cricket Auction | Made by Pratham Ahir</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: #0f172a; border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 1.15rem; letter-spacing: 0.5px; color: var(--accent); }
+  .creator-badge { font-size: 0.78rem; color: var(--muted); background: var(--panel-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+  .header-btns { display: flex; gap: 8px; }
+  button {
+    cursor: pointer; border: none; border-radius: 8px; font-weight: 600;
+    transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+  /* Setup Screen */
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; font-weight: 700; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill {
+    padding: 7px 12px; border-radius: 8px; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); font-size: 0.83rem;
+  }
+  .pill.active { background: var(--accent); color: #0b1120; border-color: var(--accent); font-weight: 800; }
+  .custom-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .custom-row input {
+    flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 0.88rem;
+  }
+  .preview-box {
+    background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.84rem; margin-bottom: 12px;
+  }
+  .start-btn {
+    width: 100%; padding: 13px; font-size: 1rem; background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0b1120; font-weight: 800; border-radius: 10px;
+  }
+
+  /* Auction Arena */
+  .hidden { display: none !important; }
+  .arena-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 12px; align-items: start; }
+  @media (max-width: 850px) { .arena-grid { grid-template-columns: 1fr; } }
+
+  .team-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .team-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .purse { font-size: 1.05rem; font-weight: 800; color: var(--green); }
+  .quota-bar { display: flex; gap: 6px; font-size: 0.76rem; margin-bottom: 8px; flex-wrap: wrap; }
+  .q-tag { background: var(--panel-2); padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); }
+  .roster-list { display: flex; flex-direction: column; gap: 4px; max-height: 290px; overflow-y: auto; font-size: 0.8rem; }
+  .roster-item {
+    display: flex; justify-content: space-between; background: var(--panel-2);
+    padding: 5px 8px; border-radius: 6px;
+  }
+
+  /* Podium */
+  .podium {
+    background: linear-gradient(180deg, #172554 0%, #111827 100%);
+    border: 1px solid #3b82f6; border-radius: 14px; padding: 14px; text-align: center;
+  }
+  .mystery-bar {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.75rem; color: #cbd5e1; margin-bottom: 10px;
+  }
+  .role-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .role-BAT { background: rgba(59,130,246,0.25); color: #93c5fd; border: 1px solid #3b82f6; }
+  .role-BOWL { background: rgba(168,85,247,0.25); color: #d8b4fe; border: 1px solid #a855f7; }
+  .role-AR { background: rgba(16,185,129,0.25); color: #6ee7b7; border: 1px solid #10b981; }
+  .player-name { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+  .player-meta { font-size: 0.83rem; color: var(--muted); margin-bottom: 10px; }
+  .bid-card {
+    background: #0b1120; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .bid-amount { font-size: 1.8rem; font-weight: 900; color: var(--accent); }
+  .bid-holder { font-size: 0.82rem; font-weight: 700; margin-top: 2px; }
+  .ai-thought {
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);
+    color: #fde68a; font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+    min-height: 38px; display: flex; align-items: center; justify-content: center;
+  }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-bid { background: var(--green); color: #052e16; padding: 11px; font-size: 0.92rem; font-weight: 800; }
+  .btn-jump { background: var(--blue); color: #fff; padding: 11px; font-size: 0.92rem; }
+  .btn-pass { background: var(--red); color: #fff; padding: 11px; font-size: 0.92rem; }
+  .btn-coach { background: var(--panel-2); color: var(--accent); border: 1px solid var(--accent); padding: 9px; font-size: 0.82rem; grid-column: span 2; }
+  .zero-box {
+    background: rgba(239,68,68,0.15); border: 1px solid var(--red); border-radius: 10px;
+    padding: 10px; margin-top: 8px;
+  }
+
+  /* Summary */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 750px) { .summary-grid { grid-template-columns: 1fr; } }
+  .winner-banner {
+    background: linear-gradient(135deg, #065f46, #0f172a); border: 1px solid var(--green);
+    border-radius: 12px; padding: 14px; text-align: center;
+  }
+  footer {
+    text-align: center; padding: 12px; font-size: 0.8rem; color: var(--muted);
+    border-top: 1px solid var(--border); background: #0f172a; margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🏏 Cricket Auction</h1>
+    <span class="creator-badge">Made by Pratham Ahir</span>
+  </div>
+  <div class="header-btns">
+    <button class="btn-sm" id="soundBtn">🔊 Sound: ON</button>
+    <button class="btn-sm" id="resetBtn">↺ New Auction</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SETUP VIEW -->
+  <div id="setupView" class="card">
+    <div class="label">1. Select Match Format</div>
+    <div class="pill-row" id="formatPills">
+      <button class="pill active" data-fmt="ALL">All Formats</button>
+      <button class="pill" data-fmt="IPL">IPL</button>
+      <button class="pill" data-fmt="T20I">T20I</button>
+      <button class="pill" data-fmt="ODI">ODI</button>
+      <button class="pill" data-fmt="TEST">Test</button>
+    </div>
+
+    <div class="label">2. Squad Size (Equal Teams + Role Balanced)</div>
+    <div class="pill-row" id="sizePills">
+      <button class="pill" data-size="4">4 vs 4 (2 BAT • 1 AR • 1 BOWL)</button>
+      <button class="pill" data-size="5">5 vs 5 (2 BAT • 1 AR • 2 BOWL)</button>
+      <button class="pill active" data-size="11">11 vs 11 Playing XI (4 BAT • 3 AR • 4 BOWL)</button>
+    </div>
+
+    <div class="label">3. Purse Budget (Each Team)</div>
+    <div class="pill-row" id="budgetPills">
+      <button class="pill" data-budget="20">20 - 20 Cr</button>
+      <button class="pill" data-budget="25">25 - 25 Cr</button>
+      <button class="pill" data-budget="50">50 - 50 Cr</button>
+      <button class="pill active" data-budget="100">100 - 100 Cr (Mega XI)</button>
+    </div>
+
+    <div class="label">4. Choose Player Bracket (Strict, Format-Locked)</div>
+    <div class="pill-row" id="bracketPills"></div>
+
+    <div class="custom-row">
+      <input type="text" id="customBracketInput" placeholder="Or type custom theme e.g. 'WC Winners India', 'Purple Cap', 'BGT', 'Ashes'..." />
+    </div>
+
+    <div class="preview-box" id="poolPreview"></div>
+    <button class="start-btn" id="startBtn">🎲 Start Blind Mystery Auction</button>
+  </div>
+
+  <!-- AUCTION VIEW -->
+  <div id="auctionView" class="hidden">
+    <div class="arena-grid">
+      <!-- USER TEAM -->
+      <div class="team-box">
+        <div class="team-header">
+          <strong>🦁 YOUR XI</strong>
+          <span class="purse" id="userPurse">100.0 Cr</span>
+        </div>
+        <div class="quota-bar" id="userQuotas"></div>
+        <div class="roster-list" id="userRoster"></div>
+      </div>
+
+      <!-- PODIUM -->
+      <div class="podium">
+        <div class="mystery-bar" id="mysteryRemaining"></div>
+        <div class="role-badge role-BAT" id="pRole">BAT</div>
+        <div class="player-name" id="pName">Player Name</div>
+        <div class="player-meta" id="pMeta">Team • Rating 92 • Base 1.0 Cr</div>
+
+        <div class="bid-card">
+          <div style="font-size:0.75rem;color:var(--muted);">CURRENT BID</div>
+          <div class="bid-amount" id="curBid">1.0 Cr</div>
+          <div class="bid-holder" id="curHolder">Opening Base Price</div>
+        </div>
+
+        <div class="ai-thought" id="aiThought">🤖 Titans AI is evaluating squad balance & purse...</div>
+
+        <div id="normalControls" class="action-grid">
+          <button class="btn-bid" id="bidBtn">Bid +0.5 Cr</button>
+          <button class="btn-jump" id="jumpBtn">Power Bid +2.0 Cr</button>
+          <button class="btn-pass" id="passBtn" style="grid-column:span 2;">Pass Player</button>
+          <button class="btn-coach" id="coachBtn">💡 AI Win Coach Hint</button>
+        </div>
+
+        <div id="zeroControls" class="zero-box hidden">
+          <div style="font-size:0.82rem;margin-bottom:8px;" id="zeroMsg"></div>
+          <div class="action-grid">
+            <button class="btn-bid" id="zeroSignBtn">Sign at 1.0 Cr Base</button>
+            <button class="btn-pass" id="zeroPassBtn">Pass to Rival (Equal Squad Rule)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI TEAM -->
+      <div class="team-box">
+        <div class="team-header">
+          <strong>🤖 TITANS AI</strong>
+          <span class="purse" id="aiPurse">100.0 Cr</span>
+        </div>
+        <div class="quota-bar" id="aiQuotas"></div>
+        <div class="roster-list" id="aiRoster"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY VIEW -->
+  <div id="summaryView" class="hidden">
+    <div class="winner-banner" id="matchResult"></div>
+    <div class="summary-grid" style="margin-top:12px;">
+      <div class="team-box">
+        <div class="team-header"><strong>🦁 YOUR BEST PLAYING XI</strong><span id="userFinalScore"></span></div>
+        <div class="roster-list" id="userFinalList" style="max-height:420px;"></div>
+      </div>
+      <div class="team-box">
+        <div class="team-header"><strong>🤖 TITANS AI PLAYING XI</strong><span id="aiFinalScore"></span></div>
+        <div class="roster-list" id="aiFinalList" style="max-height:420px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 <strong>Pratham Ahir</strong> • Cricket Auction • All Rights Reserved
+</footer>
+
+<script>
+// --- SOUND ENGINE ---
+let soundOn = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(freq = 520, dur = 0.08, type = 'sine') {
+  if (!soundOn) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// --- PLAYER DATABASE (Strict Format + Bracket Tagging) ---
+const DB = [
+  // BATSMEN
+  { name:"Virat Kohli", role:"BAT", team:"IND / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","ipl_cur","rcb","orange","bgt","anderson","ind_all"], r:{ALL:97,IPL:96,T20I:96,ODI:99,TEST:94} },
+  { name:"Rohit Sharma", role:"BAT", team:"IND / MI", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","ipl_cur","mi","bgt","anderson","ind_all"], r:{ALL:96,IPL:94,T20I:95,ODI:98,TEST:91} },
+  { name:"Sachin Tendulkar", role:"BAT", team:"IND / MI", fmts:["ALL","IPL","ODI","TEST"], tags:["wc_odi","ipl_all","mi","orange","bgt","anderson","test_goat","ind_all"], r:{ALL:99,IPL:92,T20I:85,ODI:99,TEST:99} },
+  { name:"AB de Villiers", role:"BAT", team:"SA / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","rcb","test_goat"], r:{ALL:96,IPL:97,T20I:92,ODI:98,TEST:94} },
+  { name:"Suryakumar Yadav", role:"BAT", team:"IND / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","ipl_cur","mi","t20_cur","ind_all"], r:{ALL:94,IPL:95,T20I:97,ODI:82,TEST:75} },
+  { name:"Chris Gayle", role:"BAT", team:"WI / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","rcb","orange"], r:{ALL:94,IPL:97,T20I:95,ODI:90,TEST:86} },
+  { name:"David Warner", role:"BAT", team:"AUS / SRH", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","orange","bgt","ashes"], r:{ALL:94,IPL:96,T20I:93,ODI:94,TEST:90} },
+  { name:"Suresh Raina", role:"BAT", team:"IND / CSK", fmts:["ALL","IPL","T20I","ODI"], tags:["wc_odi","t20_wc_ind","ipl_all","csk","ind_all"], r:{ALL:91,IPL:95,T20I:90,ODI:88,TEST:76} },
+  { name:"MS Dhoni (WK)", role:"BAT", team:"IND / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","ipl_cur","csk","anderson","ind_all"], r:{ALL:95,IPL:96,T20I:92,ODI:97,TEST:88} },
+  { name:"Yashasvi Jaiswal", role:"BAT", team:"IND / RR", fmts:["ALL","IPL","T20I","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:91,IPL:91,T20I:92,ODI:84,TEST:93} },
+  { name:"Shubman Gill", role:"BAT", team:"IND / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","orange","t20_cur","bgt","anderson","ind_all"], r:{ALL:91,IPL:92,T20I:89,ODI:94,TEST:89} },
+  { name:"Rishabh Pant (WK)", role:"BAT", team:"IND / LSG", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:92,IPL:91,T20I:87,ODI:88,TEST:95} },
+  { name:"KL Rahul (WK)", role:"BAT", team:"IND / DC", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","orange","bgt","anderson","ind_all"], r:{ALL:90,IPL:92,T20I:89,ODI:92,TEST:87} },
+  { name:"Ruturaj Gaikwad", role:"BAT", team:"IND / CSK", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","csk","orange","t20_cur"], r:{ALL:89,IPL:92,T20I:88,ODI:80,TEST:75} },
+  { name:"Jos Buttler (WK)", role:"BAT", team:"ENG / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","orange","t20_cur","ashes"], r:{ALL:93,IPL:95,T20I:95,ODI:92,TEST:82} },
+  { name:"Travis Head", role:"BAT", team:"AUS / SRH", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","t20_cur","bgt","ashes"], r:{ALL:93,IPL:93,T20I:93,ODI:94,TEST:92} },
+  { name:"Heinrich Klaasen (WK)", role:"BAT", team:"SA / SRH", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:91,IPL:94,T20I:92,ODI:90,TEST:75} },
+  { name:"Nicholas Pooran (WK)", role:"BAT", team:"WI / LSG", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:90,IPL:93,T20I:92,ODI:86,TEST:70} },
+  { name:"Faf du Plessis", role:"BAT", team:"SA / CSK / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","csk","rcb"], r:{ALL:90,IPL:92,T20I:89,ODI:90,TEST:88} },
+  { name:"Tilak Varma", role:"BAT", team:"IND / MI", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","mi","t20_cur","ind_all"], r:{ALL:88,IPL:89,T20I:91,ODI:80,TEST:74} },
+  { name:"Sanju Samson (WK)", role:"BAT", team:"IND / RR", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","ind_all"], r:{ALL:89,IPL:91,T20I:90,ODI:85,TEST:74} },
+  { name:"Shreyas Iyer", role:"BAT", team:"IND / PBKS", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","ind_all"], r:{ALL:89,IPL:90,T20I:86,ODI:92,TEST:84} },
+  { name:"Sai Sudharsan", role:"BAT", team:"IND / GT", fmts:["ALL","IPL","ODI"], tags:["ipl_all","ipl_cur","orange"], r:{ALL:88,IPL:91,T20I:84,ODI:85,TEST:78} },
+  { name:"Vaibhav Sooryavanshi", role:"BAT", team:"IND / RR", fmts:["ALL","IPL"], tags:["ipl_all","ipl_cur"], r:{ALL:85,IPL:88,T20I:82,ODI:75,TEST:70} },
+  { name:"Steve Smith", role:"BAT", team:"AUS", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","bgt","ashes","test_goat"], r:{ALL:95,IPL:86,T20I:82,ODI:92,TEST:98} },
+  { name:"Joe Root", role:"BAT", team:"ENG", fmts:["ALL","ODI","TEST"], tags:["ashes","anderson","test_goat"], r:{ALL:95,IPL:80,T20I:83,ODI:93,TEST:98} },
+  { name:"Ricky Ponting", role:"BAT", team:"AUS / MI", fmts:["ALL","ODI","TEST"], tags:["bgt","ashes","test_goat"], r:{ALL:96,IPL:82,T20I:80,ODI:96,TEST:97} },
+  { name:"Rahul Dravid", role:"BAT", team:"IND / RCB", fmts:["ALL","ODI","TEST"], tags:["bgt","anderson","test_goat","ind_all"], r:{ALL:95,IPL:82,T20I:75,ODI:92,TEST:97} },
+  { name:"Virender Sehwag", role:"BAT", team:"IND / DC", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","bgt","test_goat","ind_all"], r:{ALL:93,IPL:90,T20I:88,ODI:93,TEST:95} },
+  { name:"Gautam Gambhir", role:"BAT", team:"IND / KKR", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","bgt","ind_all"], r:{ALL:90,IPL:90,T20I:89,ODI:91,TEST:89} },
+  { name:"Brian Lara", role:"BAT", team:"WI", fmts:["ALL","ODI","TEST"], tags:["test_goat"], r:{ALL:96,IPL:75,T20I:75,ODI:94,TEST:98} },
+  { name:"Kumar Sangakkara", role:"BAT", team:"SL", fmts:["ALL","ODI","TEST"], tags:["test_goat"], r:{ALL:95,IPL:83,T20I:84,ODI:96,TEST:97} },
+  { name:"Kane Williamson", role:"BAT", team:"NZ / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","orange","test_goat"], r:{ALL:93,IPL:89,T20I:88,ODI:94,TEST:96} },
+  { name:"Alastair Cook", role:"BAT", team:"ENG", fmts:["ALL","TEST"], tags:["ashes","anderson","test_goat"], r:{ALL:90,IPL:70,T20I:70,ODI:84,TEST:95} },
+  { name:"Kevin Pietersen", role:"BAT", team:"ENG / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ashes","anderson"], r:{ALL:91,IPL:88,T20I:90,ODI:90,TEST:92} },
+  { name:"Cheteshwar Pujara", role:"BAT", team:"IND", fmts:["ALL","TEST"], tags:["bgt","anderson","ind_all"], r:{ALL:89,IPL:72,T20I:70,ODI:75,TEST:93} },
+  { name:"VVS Laxman", role:"BAT", team:"IND", fmts:["ALL","TEST"], tags:["bgt","test_goat","ind_all"], r:{ALL:90,IPL:74,T20I:70,ODI:82,TEST:94} },
+
+  // ALL-ROUNDERS
+  { name:"Kapil Dev", role:"AR", team:"IND", fmts:["ALL","ODI","TEST"], tags:["wc_odi","test_goat","ind_all"], r:{ALL:96,IPL:80,T20I:80,ODI:96,TEST:95} },
+  { name:"Hardik Pandya", role:"AR", team:"IND / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","ipl_cur","mi","t20_cur","ind_all"], r:{ALL:94,IPL:95,T20I:95,ODI:92,TEST:83} },
+  { name:"Ravindra Jadeja", role:"AR", team:"IND / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","csk","bgt","anderson","test_goat","ind_all"], r:{ALL:95,IPL:94,T20I:90,ODI:93,TEST:96} },
+  { name:"Yuvraj Singh", role:"AR", team:"IND / PBKS", fmts:["ALL","IPL","T20I","ODI"], tags:["wc_odi","t20_wc_ind","ipl_all","ind_all"], r:{ALL:94,IPL:89,T20I:95,ODI:96,TEST:80} },
+  { name:"Andre Russell", role:"AR", team:"WI / KKR", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:93,IPL:96,T20I:92,ODI:82,TEST:74} },
+  { name:"Sunil Narine", role:"AR", team:"WI / KKR", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","purple","t20_cur"], r:{ALL:93,IPL:96,T20I:91,ODI:84,TEST:76} },
+  { name:"Ben Stokes", role:"AR", team:"ENG / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","csk","ashes","anderson","test_goat"], r:{ALL:94,IPL:89,T20I:89,ODI:92,TEST:96} },
+  { name:"Glenn Maxwell", role:"AR", team:"AUS / RCB", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","rcb","t20_cur"], r:{ALL:91,IPL:93,T20I:94,ODI:93,TEST:78} },
+  { name:"Axar Patel", role:"AR", team:"IND / DC", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:91,IPL:91,T20I:92,ODI:90,TEST:90} },
+  { name:"Kieron Pollard", role:"AR", team:"WI / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","mi"], r:{ALL:91,IPL:95,T20I:90,ODI:86,TEST:72} },
+  { name:"Dwayne Bravo", role:"AR", team:"WI / CSK", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","csk","purple"], r:{ALL:91,IPL:95,T20I:91,ODI:86,TEST:78} },
+  { name:"Shane Watson", role:"AR", team:"AUS / CSK / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","csk","rcb","ashes"], r:{ALL:92,IPL:95,T20I:92,ODI:91,TEST:86} },
+  { name:"Jacques Kallis", role:"AR", team:"SA / RCB", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","rcb","test_goat"], r:{ALL:98,IPL:89,T20I:84,ODI:96,TEST:99} },
+  { name:"Ravichandran Ashwin", role:"AR", team:"IND / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","ipl_all","ipl_cur","csk","bgt","anderson","test_goat","ind_all"], r:{ALL:94,IPL:90,T20I:88,ODI:90,TEST:97} },
+  { name:"Cameron Green", role:"AR", team:"AUS / RCB / MI", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","mi","rcb","bgt","ashes"], r:{ALL:89,IPL:90,T20I:87,ODI:88,TEST:90} },
+  { name:"Abhishek Sharma", role:"AR", team:"IND / SRH", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","t20_cur","ind_all"], r:{ALL:89,IPL:91,T20I:92,ODI:78,TEST:72} },
+  { name:"Nitish Kumar Reddy", role:"AR", team:"IND / SRH", fmts:["ALL","IPL","T20I","TEST"], tags:["ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:87,IPL:88,T20I:88,ODI:80,TEST:88} },
+  { name:"Marcus Stoinis", role:"AR", team:"AUS / PBKS", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:88,IPL:90,T20I:89,ODI:87,TEST:74} },
+  { name:"Liam Livingstone", role:"AR", team:"ENG / RCB", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","rcb","t20_cur"], r:{ALL:88,IPL:90,T20I:90,ODI:85,TEST:74} },
+  { name:"Shivam Dube", role:"AR", team:"IND / CSK", fmts:["ALL","IPL","T20I"], tags:["t20_wc_ind","ipl_all","ipl_cur","csk","t20_cur","ind_all"], r:{ALL:88,IPL:90,T20I:89,ODI:79,TEST:72} },
+  { name:"Riyan Parag", role:"AR", team:"IND / RR", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:86,IPL:89,T20I:86,ODI:78,TEST:72} },
+  { name:"Washington Sundar", role:"AR", team:"IND / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:87,IPL:87,T20I:88,ODI:86,TEST:89} },
+  { name:"Sam Curran", role:"AR", team:"ENG / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","csk","t20_cur","anderson"], r:{ALL:88,IPL:90,T20I:90,ODI:85,TEST:84} },
+  { name:"Irfan Pathan", role:"AR", team:"IND / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","csk","bgt","ind_all"], r:{ALL:89,IPL:87,T20I:90,ODI:89,TEST:86} },
+  { name:"Ian Botham", role:"AR", team:"ENG", fmts:["ALL","ODI","TEST"], tags:["ashes","test_goat"], r:{ALL:94,IPL:75,T20I:75,ODI:90,TEST:96} },
+  { name:"Andrew Flintoff", role:"AR", team:"ENG / CSK", fmts:["ALL","ODI","TEST"], tags:["ashes","anderson"], r:{ALL:91,IPL:82,T20I:80,ODI:89,TEST:92} },
+
+  // BOWLERS
+  { name:"Jasprit Bumrah", role:"BOWL", team:"IND / MI", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","mi","t20_cur","bgt","anderson","test_goat","ind_all"], r:{ALL:99,IPL:99,T20I:99,ODI:98,TEST:99} },
+  { name:"Lasith Malinga", role:"BOWL", team:"SL / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","mi","purple"], r:{ALL:95,IPL:98,T20I:95,ODI:94,TEST:84} },
+  { name:"Rashid Khan", role:"BOWL", team:"AFG / GT", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","t20_cur"], r:{ALL:95,IPL:97,T20I:97,ODI:94,TEST:82} },
+  { name:"Yuzvendra Chahal", role:"BOWL", team:"IND / RCB / PBKS", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","ipl_cur","rcb","purple","ind_all"], r:{ALL:91,IPL:95,T20I:92,ODI:89,TEST:74} },
+  { name:"Bhuvneshwar Kumar", role:"BOWL", team:"IND / RCB / SRH", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","rcb","purple","anderson","ind_all"], r:{ALL:91,IPL:94,T20I:91,ODI:90,TEST:86} },
+  { name:"Mohammed Shami", role:"BOWL", team:"IND / SRH", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","purple","bgt","anderson","ind_all"], r:{ALL:94,IPL:92,T20I:90,ODI:97,TEST:94} },
+  { name:"Arshdeep Singh", role:"BOWL", team:"IND / PBKS", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","ind_all"], r:{ALL:91,IPL:91,T20I:95,ODI:87,TEST:78} },
+  { name:"Kuldeep Yadav", role:"BOWL", team:"IND / DC", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","t20_cur","bgt","anderson","ind_all"], r:{ALL:92,IPL:91,T20I:93,ODI:94,TEST:90} },
+  { name:"Zaheer Khan", role:"BOWL", team:"IND / MI / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","ipl_all","mi","rcb","bgt","anderson","ind_all"], r:{ALL:93,IPL:89,T20I:87,ODI:95,TEST:93} },
+  { name:"Mitchell Starc", role:"BOWL", team:"AUS / RCB / DC", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","rcb","t20_cur","bgt","ashes"], r:{ALL:94,IPL:92,T20I:91,ODI:96,TEST:94} },
+  { name:"Pat Cummins", role:"BOWL", team:"AUS / SRH", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","t20_cur","bgt","ashes","test_goat"], r:{ALL:95,IPL:91,T20I:90,ODI:94,TEST:97} },
+  { name:"Trent Boult", role:"BOWL", team:"NZ / MI", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","mi","t20_cur"], r:{ALL:93,IPL:95,T20I:92,ODI:94,TEST:91} },
+  { name:"Kagiso Rabada", role:"BOWL", team:"SA / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","purple","t20_cur","test_goat"], r:{ALL:93,IPL:93,T20I:90,ODI:91,TEST:95} },
+  { name:"Harbhajan Singh", role:"BOWL", team:"IND / MI / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","mi","csk","bgt","ind_all"], r:{ALL:91,IPL:91,T20I:88,ODI:91,TEST:92} },
+  { name:"Anil Kumble", role:"BOWL", team:"IND / RCB", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","rcb","bgt","anderson","test_goat","ind_all"], r:{ALL:95,IPL:88,T20I:78,ODI:93,TEST:97} },
+  { name:"Varun Chakaravarthy", role:"BOWL", team:"IND / KKR", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","t20_cur","ind_all"], r:{ALL:90,IPL:92,T20I:93,ODI:84,TEST:70} },
+  { name:"Ravi Bishnoi", role:"BOWL", team:"IND / LSG", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","t20_cur","ind_all"], r:{ALL:88,IPL:89,T20I:90,ODI:80,TEST:70} },
+  { name:"Mohammed Siraj", role:"BOWL", team:"IND / RCB / GT", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["t20_wc_ind","ipl_all","ipl_cur","rcb","bgt","anderson","ind_all"], r:{ALL:90,IPL:89,T20I:87,ODI:92,TEST:90} },
+  { name:"Harshal Patel", role:"BOWL", team:"IND / RCB / SRH", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","rcb","purple"], r:{ALL:88,IPL:92,T20I:86,ODI:76,TEST:70} },
+  { name:"Matheesha Pathirana", role:"BOWL", team:"SL / CSK", fmts:["ALL","IPL","T20I"], tags:["ipl_all","ipl_cur","csk","t20_cur"], r:{ALL:89,IPL:92,T20I:90,ODI:82,TEST:70} },
+  { name:"Deepak Chahar", role:"BOWL", team:"IND / CSK / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","csk","mi"], r:{ALL:87,IPL:90,T20I:87,ODI:84,TEST:72} },
+  { name:"Noor Ahmad", role:"BOWL", team:"AFG / CSK", fmts:["ALL","IPL","T20I","ODI"], tags:["ipl_all","ipl_cur","csk","t20_cur"], r:{ALL:88,IPL:91,T20I:90,ODI:85,TEST:72} },
+  { name:"Prasidh Krishna", role:"BOWL", team:"IND / GT", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","ipl_cur","purple","bgt"], r:{ALL:87,IPL:90,T20I:83,ODI:86,TEST:85} },
+  { name:"Harshit Rana", role:"BOWL", team:"IND / KKR", fmts:["ALL","IPL","T20I","TEST"], tags:["ipl_all","ipl_cur","t20_cur","bgt"], r:{ALL:86,IPL:88,T20I:86,ODI:83,TEST:84} },
+  { name:"James Anderson", role:"BOWL", team:"ENG", fmts:["ALL","ODI","TEST"], tags:["ashes","anderson","test_goat"], r:{ALL:94,IPL:70,T20I:72,ODI:88,TEST:98} },
+  { name:"Stuart Broad", role:"BOWL", team:"ENG", fmts:["ALL","T20I","ODI","TEST"], tags:["ashes","anderson","test_goat"], r:{ALL:92,IPL:74,T20I:82,ODI:86,TEST:95} },
+  { name:"Shane Warne", role:"BOWL", team:"AUS / RR", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","ashes","test_goat"], r:{ALL:98,IPL:91,T20I:82,ODI:95,TEST:99} },
+  { name:"Glenn McGrath", role:"BOWL", team:"AUS", fmts:["ALL","ODI","TEST"], tags:["bgt","ashes","test_goat"], r:{ALL:97,IPL:78,T20I:78,ODI:97,TEST:98} },
+  { name:"Dale Steyn", role:"BOWL", team:"SA / RCB", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","rcb","test_goat"], r:{ALL:96,IPL:92,T20I:92,ODI:94,TEST:98} },
+  { name:"Muttiah Muralitharan", role:"BOWL", team:"SL / CSK", fmts:["ALL","IPL","ODI","TEST"], tags:["ipl_all","csk","test_goat"], r:{ALL:98,IPL:90,T20I:84,ODI:96,TEST:99} },
+  { name:"Josh Hazlewood", role:"BOWL", team:"AUS / RCB / CSK", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["ipl_all","ipl_cur","rcb","csk","t20_cur","bgt","ashes"], r:{ALL:92,IPL:91,T20I:91,ODI:92,TEST:94} },
+  { name:"Nathan Lyon", role:"BOWL", team:"AUS", fmts:["ALL","TEST"], tags:["bgt","ashes","test_goat"], r:{ALL:90,IPL:70,T20I:70,ODI:78,TEST:95} },
+  { name:"RP Singh", role:"BOWL", team:"IND / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["t20_wc_ind","ipl_all","purple"], r:{ALL:87,IPL:89,T20I:89,ODI:85,TEST:80} },
+  { name:"S Sreesanth", role:"BOWL", team:"IND / RR", fmts:["ALL","IPL","T20I","ODI","TEST"], tags:["wc_odi","t20_wc_ind","ipl_all","ind_all"], r:{ALL:86,IPL:85,T20I:87,ODI:86,TEST:85} },
+  { name:"Munaf Patel", role:"BOWL", team:"IND / MI", fmts:["ALL","IPL","ODI","TEST"], tags:["wc_odi","ipl_all","mi"], r:{ALL:86,IPL:86,T20I:78,ODI:88,TEST:83} },
+  { name:"Ashish Nehra", role:"BOWL", team:"IND / CSK / MI", fmts:["ALL","IPL","T20I","ODI"], tags:["wc_odi","ipl_all","csk","mi"], r:{ALL:88,IPL:89,T20I:88,ODI:89,TEST:82} }
+];
+
+const BRACKETS = [
+  { id:"ipl_all", label:"Overall IPL (50+ Stars)", fmts:["ALL","IPL"] },
+  { id:"ipl_cur", label:"Current IPL Players", fmts:["ALL","IPL"] },
+  { id:"purple", label:"Purple Cap & Orange Cap", fmts:["ALL","IPL"] },
+  { id:"mi", label:"All-Time MI Players", fmts:["ALL","IPL"] },
+  { id:"csk", label:"All-Time CSK Players", fmts:["ALL","IPL"] },
+  { id:"rcb", label:"All-Time RCB Players", fmts:["ALL","IPL"] },
+  { id:"t20_wc_ind", label:"T20 WC Winners India", fmts:["ALL","T20I"] },
+  { id:"t20_cur", label:"Current T20 Stars", fmts:["ALL","T20I"] },
+  { id:"wc_odi", label:"World Cup Winners ODI Only", fmts:["ALL","ODI"] },
+  { id:"ind_all", label:"Team India All-Stars", fmts:["ALL","T20I","ODI","TEST"] },
+  { id:"bgt", label:"BGT Test Trophy", fmts:["ALL","TEST"] },
+  { id:"anderson", label:"Anderson-Tendulkar Trophy", fmts:["ALL","TEST"] },
+  { id:"ashes", label:"Ashes Test Legends", fmts:["ALL","TEST"] },
+  { id:"test_goat", label:"Best Test All-Time", fmts:["ALL","TEST"] }
+];
+
+const QUOTAS = {
+  4: { BAT:2, AR:1, BOWL:1 },
+  5: { BAT:2, AR:1, BOWL:2 },
+  11: { BAT:4, AR:3, BOWL:4 }
+};
+
+let state = {
+  fmt: "ALL", size: 11, budget: 100, bracket: "ipl_all", custom: "",
+  pool: [], curPlayer: null, curBid: 1.0, holder: null,
+  user: { purse: 100, roster: [] },
+  ai: { purse: 100, roster: [] }
+};
+
+const $ = id => document.getElementById(id);
+
+function getFilteredPool() {
+  const q = state.custom.trim().toLowerCase();
+  let list = DB.filter(p => state.fmt === "ALL" || p.fmts.includes(state.fmt));
+  if (q) {
+    const map = [
+      [["purple","orange","cap"], "purple"],
+      [["bgt","border"], "bgt"],
+      [["ashes"], "ashes"],
+      [["anderson","jimmy","tendulkar"], "anderson"],
+      [["odi","world cup"], "wc_odi"],
+      [["t20 world","t20 wc"], "t20_wc_ind"],
+      [["mi","mumbai"], "mi"],
+      [["csk","chennai"], "csk"],
+      [["rcb","bangalore","bengaluru"], "rcb"],
+      [["test all","goat"], "test_goat"],
+      [["current ipl"], "ipl_cur"],
+      [["current t20"], "t20_cur"],
+      [["india"], "ind_all"]
+    ];
+    let matchedTag = null;
+    for (const [keys, tag] of map) {
+      if (keys.some(k => q.includes(k))) { matchedTag = tag; break; }
+    }
+    if (matchedTag) list = list.filter(p => p.tags.includes(matchedTag));
+    else list = list.filter(p => p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q));
+  } else {
+    list = list.filter(p => p.tags.includes(state.bracket));
+  }
+  // Strict bracket mode: NO random cross-bracket mixing
+  return list;
+}
+
+function renderBracketPills() {
+  const wrap = $("bracketPills");
+  wrap.innerHTML = "";
+  const valid = BRACKETS.filter(b => b.fmts.includes(state.fmt));
+  if (!valid.some(b => b.id === state.bracket)) state.bracket = valid[0].id;
+  valid.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "pill" + (b.id === state.bracket && !state.custom ? " active" : "");
+    btn.textContent = b.label;
+    btn.onclick = () => {
+      state.bracket = b.id; state.custom = ""; $("customBracketInput").value = "";
+      renderBracketPills(); updatePreview(); beep(600, 0.05);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function updatePreview() {
+  const pool = getFilteredPool();
+  const bat = pool.filter(p => p.role === "BAT").length;
+  const ar = pool.filter(p => p.role === "AR").length;
+  const bowl = pool.filter(p => p.role === "BOWL").length;
+  const sample = pool.slice(0, 5).map(p => p.name).join(", ");
+  const enough = pool.length >= state.size * 2;
+  $("poolPreview").innerHTML = `<strong>Strict Mystery Pool:</strong> ${pool.length} Stars (${bat} BAT • ${ar} AR • ${bowl} BOWL)${!enough ? ` <span style="color:var(--accent)">— Try 4v4 or 5v5 for this smaller strict bracket!</span>` : ""}<br><span style="color:var(--muted)">Featuring: ${sample || "No matches found"}...</span>`;
+  $("startBtn").disabled = pool.length < 2;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildRoleBalancedQueue() {
+  const raw = getFilteredPool();
+  const q = QUOTAS[state.size];
+  const bats = shuffle(raw.filter(p => p.role === "BAT"));
+  const ars = shuffle(raw.filter(p => p.role === "AR"));
+  const bowls = shuffle(raw.filter(p => p.role === "BOWL"));
+
+  const queue = [];
+  const needB = q.BAT * 2 + 2, needA = q.AR * 2 + 2, needW = q.BOWL * 2 + 2;
+  const selB = bats.slice(0, needB), selA = ars.slice(0, needA), selW = bowls.slice(0, needW);
+  const maxLen = Math.max(selB.length, selA.length, selW.length);
+  for (let i = 0; i < maxLen; i++) {
+    const wave = [];
+    if (selB[i]) wave.push(selB[i]);
+    if (selA[i]) wave.push(selA[i]);
+    if (selW[i]) wave.push(selW[i]);
+    queue.push(...shuffle(wave));
+  }
+  return queue;
+}
+
+function countRoles(roster) {
+  return {
+    BAT: roster.filter(p => p.role === "BAT").length,
+    AR: roster.filter(p => p.role === "AR").length,
+    BOWL: roster.filter(p => p.role === "BOWL").length
+  };
+}
+
+function teamNeedsRole(teamObj, role) {
+  const c = countRoles(teamObj.roster);
+  return c[role] < QUOTAS[state.size][role];
+}
+
+function startAuction() {
+  state.pool = buildRoleBalancedQueue();
+  state.user = { purse: state.budget, roster: [] };
+  state.ai = { purse: state.budget, roster: [] };
+  $("setupView").classList.add("hidden");
+  $("summaryView").classList.add("hidden");
+  $("auctionView").classList.remove("hidden");
+  beep(700, 0.12, 'triangle');
+  nextPlayer();
+}
+
+function nextPlayer() {
+  if ((state.user.roster.length >= state.size && state.ai.roster.length >= state.size) || state.pool.length === 0) {
+    return finishAuction();
+  }
+  let idx = state.pool.findIndex(p =>
+    (state.user.roster.length < state.size && teamNeedsRole(state.user, p.role)) ||
+    (state.ai.roster.length < state.size && teamNeedsRole(state.ai, p.role))
+  );
+  if (idx === -1) idx = 0;
+  state.curPlayer = state.pool.splice(idx, 1)[0];
+  state.curBid = 1.0;
+  state.holder = null;
+  renderArena();
+  checkZeroPurseOrAutoAssign();
+}
+
+function checkZeroPurseOrAutoAssign() {
+  const p = state.curPlayer;
+  const userFull = state.user.roster.length >= state.size || !teamNeedsRole(state.user, p.role);
+  const aiFull = state.ai.roster.length >= state.size || !teamNeedsRole(state.ai, p.role);
+
+  if (userFull && !aiFull) {
+    $("aiThought").textContent = `🤖 Your ${p.role} quota is full! Titans AI signs ${p.name} at 1.0 Cr base price.`;
+    setTimeout(() => assignPlayer("ai", Math.min(1.0, state.ai.purse)), 650);
+    return;
+  }
+  if (aiFull && !userFull) {
+    $("aiThought").textContent = `🤖 Titans AI's ${p.role} quota is full — passing ${p.name} straight to you at 1.0 Cr!`;
+    setTimeout(() => assignPlayer("user", Math.min(1.0, state.user.purse)), 650);
+    return;
+  }
+
+  if (state.user.purse < 1.0 && state.ai.purse >= 1.0) {
+    $("normalControls").classList.add("hidden");
+    $("zeroControls").classList.remove("hidden");
+    $("zeroMsg").textContent = "Your purse is below 1.0 Cr! Titans AI decides whether to sign at 1.0 Cr or pass to keep squads equal...";
+    $("zeroSignBtn").disabled = true; $("zeroPassBtn").disabled = true;
+    setTimeout(() => {
+      const rating = p.r[state.fmt] || p.r.ALL;
+      if (rating >= 91 && state.ai.purse >= 1.0) {
+        $("aiThought").textContent = `🤖 Titans AI claims ${p.name} at 1.0 Cr base price!`;
+        assignPlayer("ai", 1.0);
+      } else {
+        $("aiThought").textContent = `🤖 Titans AI passes ${p.name} to you for 0 Cr so both teams stay equal!`;
+        assignPlayer("user", 0);
+      }
+    }, 850);
+    return;
+  }
+
+  if (state.ai.purse < 1.0 && state.user.purse >= 1.0) {
+    $("normalControls").classList.add("hidden");
+    $("zeroControls").classList.remove("hidden");
+    $("zeroMsg").textContent = "Titans AI has 0 Cr! Sign this player for 1.0 Cr Base Price, or Pass to AI so both squads finish equal:";
+    $("zeroSignBtn").disabled = false; $("zeroPassBtn").disabled = false;
+    return;
+  }
+
+  if (state.user.purse < 1.0 && state.ai.purse < 1.0) {
+    const target = state.user.roster.length <= state.ai.roster.length ? "user" : "ai";
+    assignPlayer(target, 0);
+    return;
+  }
+
+  $("normalControls").classList.remove("hidden");
+  $("zeroControls").classList.add("hidden");
+  $("aiThought").textContent = `🤖 ${p.name} enters at 1.0 Cr base price. Your move!`;
+}
+
+function userBid(inc) {
+  const next = state.holder === null ? 1.0 : +(state.curBid + inc).toFixed(1);
+  if (next > state.user.purse) return;
+  state.curBid = next;
+  state.holder = "user";
+  beep(640, 0.08);
+  renderArena();
+  setTimeout(aiRespond, 450);
+}
+
+function aiRespond() {
+  const p = state.curPlayer;
+  const rating = p.r[state.fmt] || p.r.ALL;
+  const slotsLeft = state.size - state.ai.roster.length;
+  const reserveNeeded = Math.max(0, (slotsLeft - 1) * 1.0);
+  const maxSpendable = +(state.ai.purse - reserveNeeded).toFixed(1);
+
+  const scale = state.budget / 25;
+  const qualityFactor = Math.max(0.4, (rating - 82) / 14);
+  const roleScarcity = teamNeedsRole(state.ai, p.role) ? 1.2 : 0.3;
+  let targetMax = +(qualityFactor * 7.5 * scale * roleScarcity).toFixed(1);
+  targetMax = Math.min(maxSpendable, Math.max(1.5, targetMax));
+
+  const nextAiBid = +(state.curBid + (state.budget >= 50 ? 1.0 : 0.5)).toFixed(1);
+  if (nextAiBid <= targetMax && teamNeedsRole(state.ai, p.role)) {
+    state.curBid = nextAiBid;
+    state.holder = "ai";
+    beep(440, 0.09, 'sawtooth');
+    $("aiThought").textContent = `🤖 Titans AI raises to ${state.curBid.toFixed(1)} Cr! ("${p.role} rating ${rating} fits our XI plan.")`;
+    renderArena();
+  } else {
+    $("aiThought").textContent = `🤖 Titans AI passes at ${state.curBid.toFixed(1)} Cr — sold to YOU!`;
+    beep(820, 0.14, 'triangle');
+    setTimeout(() => assignPlayer("user", state.curBid), 550);
+  }
+}
+
+function userPass() {
+  const p = state.curPlayer;
+  if (state.holder === "ai") {
+    $("aiThought").textContent = `🤖 Sold to Titans AI for ${state.curBid.toFixed(1)} Cr!`;
+    setTimeout(() => assignPlayer("ai", state.curBid), 450);
+  } else {
+    if (teamNeedsRole(state.ai, p.role) && state.ai.purse >= 1.0) {
+      $("aiThought").textContent = `🤖 You passed — Titans AI snaps up ${p.name} at 1.0 Cr base price!`;
+      setTimeout(() => assignPlayer("ai", 1.0), 450);
+    } else {
+      $("aiThought").textContent = `🤖 Both teams passed — ${p.name} goes unsold!`;
+      setTimeout(nextPlayer, 450);
+    }
+  }
+}
+
+function assignPlayer(who, price) {
+  const team = state[who];
+  team.purse = +(Math.max(0, team.purse - price)).toFixed(1);
+  team.roster.push({ ...state.curPlayer, paid: price });
+  renderArena();
+  nextPlayer();
+}
+
+function renderArena() {
+  const p = state.curPlayer;
+  if (!p) return;
+  const rating = p.r[state.fmt] || p.r.ALL;
+  const remB = state.pool.filter(x => x.role === "BAT").length;
+  const remA = state.pool.filter(x => x.role === "AR").length;
+  const remW = state.pool.filter(x => x.role === "BOWL").length;
+
+  $("mysteryRemaining").innerHTML = `<span>🎲 Hidden Pool: <strong>${remB} BAT</strong> • <strong>${remA} AR</strong> • <strong>${remW} BOWL</strong></span>`;
+  $("pRole").className = `role-badge role-${p.role}`;
+  $("pRole").textContent = p.role === "BAT" ? "BATSMAN" : p.role === "BOWL" ? "BOWLER" : "ALL-ROUNDER";
+  $("pName").textContent = p.name;
+  $("pMeta").textContent = `${p.team} • ${state.fmt} Rating: ${rating} • Base: 1.0 Cr`;
+  $("curBid").textContent = `${state.curBid.toFixed(1)} Cr`;
+  $("curHolder").textContent = state.holder === "user" ? "Highest Bidder: 🦁 YOU" : state.holder === "ai" ? "Highest Bidder: 🤖 TITANS AI" : "Opening Base Price";
+
+  const nextStandard = state.holder === null ? 1.0 : +(state.curBid + 0.5).toFixed(1);
+  const nextJump = state.holder === null ? 2.0 : +(state.curBid + 2.0).toFixed(1);
+  $("bidBtn").textContent = `Bid ${nextStandard.toFixed(1)} Cr`;
+  $("jumpBtn").textContent = `Power Bid ${nextJump.toFixed(1)} Cr`;
+  $("bidBtn").disabled = nextStandard > state.user.purse || state.holder === "user";
+  $("jumpBtn").disabled = nextJump > state.user.purse || state.holder === "user";
+
+  renderTeamBox("user", $("userPurse"), $("userQuotas"), $("userRoster"));
+  renderTeamBox("ai", $("aiPurse"), $("aiQuotas"), $("aiRoster"));
+}
+
+function renderTeamBox(who, purseEl, quotaEl, listEl) {
+  const t = state[who];
+  const c = countRoles(t.roster);
+  const q = QUOTAS[state.size];
+  purseEl.textContent = `${t.purse.toFixed(1)} Cr`;
+  quotaEl.innerHTML = `
+    <span class="q-tag">Squad: ${t.roster.length}/${state.size}</span>
+    <span class="q-tag">BAT: ${c.BAT}/${q.BAT}</span>
+    <span class="q-tag">AR: ${c.AR}/${q.AR}</span>
+    <span class="q-tag">BOWL: ${c.BOWL}/${q.BOWL}</span>
+  `;
+  listEl.innerHTML = t.roster.map((pl, i) => `
+    <div class="roster-item">
+      <span>${i+1}. <strong>${pl.name}</strong> <small style="color:var(--muted)">(${pl.role})</small></span>
+      <span style="color:var(--accent);font-weight:700">${pl.paid.toFixed(1)} Cr</span>
+    </div>
+  `).join("");
+}
+
+function finishAuction() {
+  $("auctionView").classList.add("hidden");
+  $("summaryView").classList.remove("hidden");
+
+  const order = { BAT: 1, AR: 2, BOWL: 3 };
+  const sortXI = r => [...r].sort((a, b) => order[a.role] - order[b.role] || (b.r[state.fmt]||b.r.ALL) - (a.r[state.fmt]||a.r.ALL));
+  const uXI = sortXI(state.user.roster);
+  const aXI = sortXI(state.ai.roster);
+
+  const calcScore = xi => xi.reduce((s, p) => s + (p.r[state.fmt] || p.r.ALL), 0);
+  const uScore = calcScore(uXI);
+  const aScore = calcScore(aXI);
+  const userWon = uScore >= aScore;
+
+  $("matchResult").innerHTML = `
+    <h2 style="color:var(--accent);margin-bottom:4px;">${userWon ? "🏆 YOUR XI WINS THE CHAMPIONSHIP!" : "🤖 TITANS AI WINS THE SERIES!"}</h2>
+    <p style="font-size:0.9rem;">Team Rating: <strong>You ${uScore}</strong> vs <strong>Titans AI ${aScore}</strong> • Purse Left: You ${state.user.purse.toFixed(1)} Cr | AI ${state.ai.purse.toFixed(1)} Cr</p>
+  `;
+  $("userFinalScore").textContent = `Power: ${uScore}`;
+  $("aiFinalScore").textContent = `Power: ${aScore}`;
+
+  const renderFinal = (xi, el) => {
+    if (xi.length === 0) { el.innerHTML = "<div class='roster-item'>No players signed.</div>"; return; }
+    const topIdx = xi.reduce((best, p, i, arr) => (p.r[state.fmt]||p.r.ALL) > (arr[best].r[state.fmt]||arr[best].r.ALL) ? i : best, 0);
+    el.innerHTML = xi.map((p, i) => `
+      <div class="roster-item">
+        <span>${i+1}. <strong>${p.name}</strong> ${i===topIdx ? '©' : ''} <small style="color:var(--muted)">[${p.role} • Rtg ${p.r[state.fmt]||p.r.ALL}]</small></span>
+        <span style="color:var(--accent)">${p.paid.toFixed(1)} Cr</span>
+      </div>
+    `).join("");
+  };
+  renderFinal(uXI, $("userFinalList"));
+  renderFinal(aXI, $("aiFinalList"));
+  beep(880, 0.25, 'triangle');
+}
+
+// --- EVENT WIRING ---
+document.querySelectorAll("#formatPills .pill").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#formatPills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.fmt = btn.dataset.fmt;
+    renderBracketPills(); updatePreview(); beep(540, 0.05);
+  };
+});
+
+document.querySelectorAll("#sizePills .pill").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#sizePills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.size = Number(btn.dataset.size);
+    if (state.size === 11 && state.budget < 100) {
+      state.budget = 100;
+      document.querySelectorAll("#budgetPills .pill").forEach(b => b.classList.toggle("active", Number(b.dataset.budget) === 100));
+    }
+    updatePreview(); beep(540, 0.05);
+  };
+});
+
+document.querySelectorAll("#budgetPills .pill").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#budgetPills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.budget = Number(btn.dataset.budget);
+    beep(540, 0.05);
+  };
+});
+
+$("customBracketInput").oninput = e => {
+  state.custom = e.target.value;
+  renderBracketPills(); updatePreview();
+};
+
+$("startBtn").onclick = startAuction;
+$("bidBtn").onclick = () => userBid(0.5);
+$("jumpBtn").onclick = () => userBid(2.0);
+$("passBtn").onclick = userPass;
+$("zeroSignBtn").onclick = () => assignPlayer("user", 1.0);
+$("zeroPassBtn").onclick = () => assignPlayer("ai", 0);
+
+$("coachBtn").onclick = () => {
+  const p = state.curPlayer;
+  const rating = p.r[state.fmt] || p.r.ALL;
+  const slotsLeft = state.size - state.user.roster.length;
+  const maxSafe = +(state.user.purse - Math.max(0, slotsLeft - 1)).toFixed(1);
+  const fairCap = +(((rating - 82) / 14) * 7.5 * (state.budget / 25)).toFixed(1);
+  $("aiThought").textContent = `💡 Coach: ${p.name} (${rating} rtg) fair value is ~${fairCap} Cr. Keep at least ${(slotsLeft-1)} Cr for remaining slots (max bid ${maxSafe} Cr).`;
+};
+
+$("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+};
+
+$("resetBtn").onclick = () => {
+  $("auctionView").classList.add("hidden");
+  $("summaryView").classList.add("hidden");
+  $("setupView").classList.remove("hidden");
+};
+
+renderBracketPills();
+updatePreview();
+</script>
+</body>
+</html>
